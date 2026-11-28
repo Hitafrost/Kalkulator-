@@ -3,424 +3,754 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HITAFROST – Kalkulator Pomp Ciepła, Kotłowni i EMS</title>
+  <title>HITAFROST – Kalkulator Oszczędności i Doboru Ogrzewania</title>
   <style>
     :root {
-      --primary: #0f5298;
-      --primary-light: #e8f1fa;
-      --green: #1e8e3e;
-      --green-light: #e6f4ea;
-      --bg: #f3f6f9;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #d1d5db;
+      --bg-main: #08101c;
+      --card-bg: #101c2e;
+      --card-inner: #0a1424;
+      --border-subtle: #1e3352;
+      --hita-blue: #1a75bc;
+      --hita-cyan: #29a8df;
+      --hita-green: #4cb050;
+      --hita-mint: #6fd173;
+      --hita-alert: #f43f5e;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
-    .container { max-width: 540px; margin: 0 auto; }
-    .header { background: var(--card); border-radius: 16px; padding: 20px 16px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 14px; }
-    .logo-title { font-size: 26px; font-weight: 800; color: var(--primary); letter-spacing: 0.5px; margin: 0; }
-    .logo-sub { font-size: 11px; font-weight: 700; color: var(--green); letter-spacing: 0.8px; margin-top: 2px; }
-    .subtitle { color: var(--muted); font-size: 14px; margin: 12px 0 16px; line-height: 1.4; }
-    .contact-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    .btn-pill { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 99px; font-weight: 700; font-size: 14px; text-decoration: none; }
-    .btn-phone { background: var(--green-light); color: var(--green); }
-    .btn-mail { background: var(--primary-light); color: var(--primary); }
-    .card { background: var(--card); border-radius: 16px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 14px; }
-    h2 { font-size: 18px; color: var(--primary); margin: 0 0 14px; font-weight: 700; }
-    label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; margin-top: 12px; }
-    label:first-of-type { margin-top: 0; }
-    select, input[type="text"], input[type="number"] {
-      width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; background: #fff; color: var(--text);
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: radial-gradient(circle at top center, #11243e 0%, var(--bg-main) 65%);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding: 16px;
+      min-height: 100vh;
     }
-    .ems-box {
-      margin-top: 16px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
+
+    .container { max-width: 700px; margin: 0 auto; }
+
+    /* NAGŁÓWEK HITAFROST */
+    .brand-header {
+      background: linear-gradient(145deg, #132540 0%, #0c1729 100%);
+      border: 1px solid var(--border-subtle);
+      border-top: 4px solid var(--hita-green);
+      border-radius: 20px;
+      padding: 20px 16px;
+      text-align: center;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
-    .ems-title { font-weight: 700; color: var(--primary); font-size: 15px; margin-bottom: 4px; }
-    .ems-desc { font-size: 12.5px; color: #374151; line-height: 1.35; }
-    .ems-box input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--green); flex-shrink: 0; }
-    .room-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .btn-add {
-      background: var(--primary-light); color: var(--primary); border: none; border-radius: 10px;
-      padding: 8px 12px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+
+    .logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 6px;
     }
-    .btn-add:active { transform: scale(0.98); }
-    .room-item { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .room-row { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; margin-top: 8px; }
-    .btn-del {
-      width: 100%; margin-top: 8px; background: #fee2e2; color: #b91c1c; border: none;
-      border-radius: 8px; padding: 7px; font-weight: 700; cursor: pointer; font-size: 13px;
+
+    .logo-svg { width: 50px; height: 50px; filter: drop-shadow(0 4px 10px rgba(76, 176, 80, 0.25)); }
+
+    .brand-name {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, var(--hita-cyan), var(--hita-mint));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .stat-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 10px; text-align: center; }
-    .stat-val { font-size: 21px; font-weight: 800; color: var(--primary); }
-    .stat-val.green { color: var(--green); }
-    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.3; }
-    .spec-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-size: 13.5px; }
-    .spec-row:last-child { border-bottom: none; }
-    .spec-k { color: var(--muted); flex: 1; }
-    .spec-v { font-weight: 700; color: var(--primary); text-align: right; flex: 1.3; }
-    .room-res { background: #f9fafb; border-left: 4px solid var(--primary); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; font-size: 13.5px; line-height: 1.45; }
-    .btn-cta {
-      display: block; width: 100%; text-align: center; padding: 14px; border-radius: 12px;
-      font-size: 16px; font-weight: 700; border: none; cursor: pointer; text-decoration: none; margin-top: 10px;
+
+    .brand-tagline {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: var(--hita-mint);
+      text-transform: uppercase;
     }
-    .btn-copy { background: var(--primary); color: #fff; }
-    .btn-call { background: var(--green); color: #fff; }
-    .disclaimer { font-size: 11.5px; color: var(--muted); text-align: center; margin-top: 14px; line-height: 1.4; }
+
+    .contact-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      color: #fff;
+    }
+    .chip-green { background: linear-gradient(135deg, #3d9441, var(--hita-green)); box-shadow: 0 4px 12px rgba(76, 176, 80, 0.3); }
+    .chip-blue { background: linear-gradient(135deg, #145c96, var(--hita-blue)); box-shadow: 0 4px 12px rgba(26, 117, 188, 0.3); }
+
+    /* SEKCJE */
+    .section-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--hita-blue), var(--hita-green));
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .step-badge {
+      background: linear-gradient(135deg, var(--hita-blue), var(--hita-green));
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .section-title { font-size: 17px; font-weight: 800; color: #fff; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      background: var(--card-inner);
+      border: 1px solid #264066;
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--hita-cyan); }
+
+    /* SUWAK OCIEPLENIA */
+    .insulation-panel {
+      background: var(--card-inner);
+      border: 1px solid #233b5e;
+      border-radius: 16px;
+      padding: 15px;
+      margin-top: 14px;
+    }
+
+    .insulation-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .insulation-title { font-size: 15px; font-weight: 800; }
+
+    .eu-pill {
+      background: linear-gradient(90deg, var(--hita-blue), var(--hita-cyan));
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4cb050 0%, #29a8df 45%, #1a75bc 72%, #f43f5e 100%);
+      outline: none;
+      margin: 12px 0 6px 0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid var(--hita-green);
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(76, 176, 80, 0.65);
+    }
+
+    .scale-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* KAFELKI WYBORU */
+    .chips-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .choice-btn {
+      background: var(--card-inner);
+      border: 1.5px solid #233b5e;
+      color: var(--text-secondary);
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .choice-btn.active {
+      background: linear-gradient(135deg, rgba(26, 117, 188, 0.28), rgba(76, 176, 80, 0.24));
+      border-color: var(--hita-green);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(76, 176, 80, 0.18);
+    }
+
+    /* BANER WYNIKÓW I OSZCZĘDNOŚCI */
+    .savings-hero {
+      background: linear-gradient(135deg, #102a46 0%, #0f3335 100%);
+      border: 2px solid var(--hita-green);
+      border-radius: 20px;
+      padding: 22px 18px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(76, 176, 80, 0.2);
+    }
+
+    .hero-tag {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--hita-cyan);
+      font-weight: 800;
+    }
+
+    .hero-money {
+      font-size: 40px;
+      font-weight: 900;
+      color: var(--hita-mint);
+      line-height: 1.15;
+      margin: 8px 0;
+    }
+
+    .hero-10y {
+      display: inline-block;
+      background: rgba(76, 176, 80, 0.2);
+      border: 1px solid var(--hita-green);
+      color: #fff;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .compare-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 500px) { .compare-box { grid-template-columns: 1fr; } }
+
+    .cmp-item {
+      background: rgba(8, 16, 28, 0.75);
+      border: 1px solid #244266;
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .cmp-item span { display: block; font-size: 12px; color: var(--text-secondary); }
+    .cmp-item strong { font-size: 20px; color: #fff; }
+    .cmp-item.new strong { color: var(--hita-mint); }
+
+    /* INTELIGENTNA PODPOWIEDŹ DORADCZA */
+    .advice-box {
+      background: linear-gradient(135deg, rgba(26, 117, 188, 0.22), rgba(41, 168, 223, 0.14));
+      border: 1px solid var(--hita-cyan);
+      border-left: 5px solid var(--hita-cyan);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      color: #e2e8f0;
+    }
+    .advice-box strong { color: var(--hita-mint); display: block; margin-bottom: 4px; font-size: 14.5px; }
+
+    /* DOBÓR URZĄDZENIA */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 560px) { .specs-grid { grid-template-columns: 1fr; } }
+
+    .spec-box {
+      background: var(--card-inner);
+      border-left: 3px solid var(--hita-blue);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .spec-box span { display: block; font-size: 12px; color: var(--text-secondary); }
+    .spec-box strong { font-size: 15px; color: #fff; }
+
+    .benefits-list {
+      list-style: none;
+      margin-top: 12px;
+      display: grid;
+      gap: 7px;
+    }
+    .benefits-list li {
+      background: var(--card-inner);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #e2e8f0;
+      border: 1px solid #1c3150;
+    }
+
+    /* PRZYCISKI AKCJI */
+    .btn-call {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: linear-gradient(90deg, var(--hita-green) 0%, #3b9c40 100%);
+      color: #fff;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 14px;
+      box-shadow: 0 6px 20px rgba(76, 176, 80, 0.35);
+    }
+
+    .btn-copy {
+      width: 100%;
+      background: rgba(26, 117, 188, 0.25);
+      color: #fff;
+      border: 1px solid var(--hita-blue);
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    /* WAŻNA NOTA PRAWNA / OZC */
+    .ozc-notice {
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 16px;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .ozc-notice strong { color: #fda4af; }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <div class="header">
-    <h1 class="logo-title">HITAFROST</h1>
-    <div class="logo-sub">POMPY CIEPŁA / KLIMATYZACJA / CO</div>
-    <p class="subtitle">Szybki dobór pompy ciepła, kotłowni i magazynu energii pod taryfy dynamiczne</p>
-    <div class="contact-row">
-      <a href="tel:571797001" class="btn-pill btn-phone">📞 571 797 001</a>
-      <a href="mailto:biuro@hitafrost.pl" class="btn-pill btn-mail">✉️ biuro@hitafrost.pl</a>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>1. Parametry domu i źródła ciepła</h2>
-    
-    <label for="source">Planowane źródło ciepła</label>
-    <select id="source" onchange="calculate()">
-      <option value="ashp" selected>Pompa ciepła powietrzna</option>
-      <option value="gshp">Pompa ciepła gruntowa</option>
-      <option value="pellet">Kocioł na pellet</option>
-      <option value="gas">Kocioł gazowy kondensacyjny</option>
-    </select>
-
-    <label for="insulation">Standard ocieplenia budynku</label>
-    <select id="insulation" onchange="calculate()">
-      <option value="40">Dom energooszczędny / nowy WT2021 (40 W/m²)</option>
-      <option value="55">Dom dobrze ocieplony (55 W/m²)</option>
-      <option value="65" selected>Dom po termomodernizacji (65 W/m²)</option>
-      <option value="85">Dom starszy, częściowo ocieplony (85 W/m²)</option>
-      <option value="110">Dom nieocieplony / stary (110 W/m²)</option>
-    </select>
-
-    <label for="people">Liczba mieszkańców (CWU)</label>
-    <select id="people" onchange="calculate()">
-      <option value="2">1–2 osoby</option>
-      <option value="3.5" selected>3–4 osoby</option>
-      <option value="5.5">5–6 osób</option>
-    </select>
-
-    <label for="pv">Fotowoltaika / Solary</label>
-    <select id="pv" onchange="calculate()">
-      <option value="pv" selected>Tak – Fotowoltaika (PV)</option>
-      <option value="solar">Tak – Kolektory słoneczne</option>
-      <option value="no">Brak</option>
-    </select>
-
-    <label class="ems-box" id="emsContainer">
+  <!-- NAGŁÓWEK HITAFROST -->
+  <div class="brand-header">
+    <div class="logo-wrap">
+      <svg class="logo-svg" viewBox="0 0 100 100" fill="none">
+        <path d="M22 52 C22 25, 55 10, 82 12 C78 40, 55 55, 22 52 Z" fill="#4CB050"/>
+        <path d="M18 62 C32 38, 68 35, 85 45 C75 74, 42 86, 18 62 Z" fill="#1A75BC"/>
+        <path d="M28 65 Q52 60 68 48" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M60 47 L69 47 L66 55" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
       <div>
-        <div class="ems-title">⚡ Komputer taryf dynamicznych (EMS / odczyt licznika)</div>
-        <div class="ems-desc">Automatycznie ładuje bufor i CWU w najtańszych godzinach giełdowych (RDN) lub ujemnych cenach prądu.</div>
+        <div class="brand-name">HITAFROST</div>
+        <div class="brand-tagline">Pompy Ciepła • Klimatyzacja • CO</div>
       </div>
-      <input type="checkbox" id="ems" checked onchange="calculate()" />
-    </label>
-  </div>
-
-  <div class="card">
-    <h2>2. Dodaj pomieszczenia w budynku</h2>
-    <div class="room-btns">
-      <button class="btn-add" onclick="addRoom('Salon', 25, 'ufh')">+ 🛋️ Salon</button>
-      <button class="btn-add" onclick="addRoom('Pokój', 14, 'rad')">+ 🛏️ Pokój</button>
-      <button class="btn-add" onclick="addRoom('Kuchnia', 12, 'ufh')">+ 🍳 Kuchnia</button>
-      <button class="btn-add" onclick="addRoom('Łazienka', 8, 'ufh')">+ 🚿 Łazienka</button>
-      <button class="btn-add" onclick="addRoom('Wiatrołap', 5, 'ufh')">+ 🚪 Wiatrołap</button>
-      <button class="btn-add" onclick="addRoom('Klatka schod.', 8, 'rad')">+ 🪜 Klatka schod.</button>
-      <button class="btn-add" onclick="addRoom('Garaż', 20, 'rad')">+ 🚗 Garaż</button>
     </div>
-    <div id="roomsList"></div>
+    <p style="font-size: 13.5px; color: #cbd5e1;">Sprawdź, ile zaoszczędzisz po wymianie ogrzewania na nowoczesne źródło ciepła</p>
+    <div class="contact-chips">
+      <a href="tel:571797001" class="chip chip-green">📞 571 797 001</a>
+      <a href="mailto:biuro@hitafrost.pl" class="chip chip-blue">✉️ biuro@hitafrost.pl</a>
+    </div>
   </div>
 
-  <div class="card">
-    <h2>3. Wytyczne techniczne i oszczędności</h2>
-    
+  <!-- KROK 1: PARAMETRY DOMU -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="step-badge">1</span>
+      <span class="section-title">Twój dom i instalacja</span>
+    </div>
+
     <div class="grid-2">
-      <div class="stat-box">
-        <div class="stat-val" id="resPower">6 kW</div>
-        <div class="stat-lbl" id="resAreaLbl">Zalecana moc urządzenia (84 m²)</div>
+      <div>
+        <label>Powierzchnia ogrzewana (m²)</label>
+        <input type="number" id="area" value="130" min="30" max="600" oninput="calculate()" />
       </div>
-      <div class="stat-box">
-        <div class="stat-val green" id="resSavings">~1950 zł / rok</div>
-        <div class="stat-lbl" id="resSavingsLbl">Szacowana oszczędność z EMS / PV</div>
+      <div>
+        <label>Liczba domowników (CWU – wpisz 0, jeśli bez wody)</label>
+        <input type="number" id="people" value="4" min="0" max="12" oninput="calculate()" />
       </div>
-      <div class="stat-box">
-        <div class="stat-val" id="resBuffer">200 L</div>
-        <div class="stat-lbl">Zalecany bufor ciepła CO</div>
+      <div>
+        <label>Strefa klimatyczna (temp. projektowa)</label>
+        <select id="zone" onchange="calculate()">
+          <option value="-16">Strefa I: -16°C (Szczecin, Gdańsk)</option>
+          <option value="-18">Strefa II: -18°C (Poznań, Wrocław)</option>
+          <option value="-20" selected>Strefa III: -20°C (Lublin, Warszawa, Kraków)</option>
+          <option value="-22">Strefa IV: -22°C (Białystok, Olsztyn)</option>
+          <option value="-24">Strefa V: -24°C (Suwałki, Zakopane)</option>
+        </select>
       </div>
-      <div class="stat-box">
-        <div class="stat-val" id="resCwu">250 L</div>
-        <div class="stat-lbl" id="resCwuLbl">Zasobnik CWU (duża wężownica)</div>
+      <div>
+        <label>Rodzaj ogrzewania w pomieszczeniach</label>
+        <select id="emitter" onchange="calculate()">
+          <option value="ufh" selected>100% Ogrzewanie podłogowe</option>
+          <option value="mixed">Układ mieszany (podłogówka + grzejniki)</option>
+          <option value="rad_low">Grzejniki niskotemperaturowe</option>
+          <option value="rad_old">Tradycyjne grzejniki żeliwne / stalowe</option>
+        </select>
       </div>
     </div>
 
-    <div id="techSpecs"></div>
+    <div class="insulation-panel">
+      <div class="insulation-top">
+        <span class="insulation-title" id="standardLabel" style="color: #6fd173;">Dom bardzo dobrze ocieplony (WT 2021)</span>
+        <span class="eu-pill" id="euBadge">75 kWh/m²/rok</span>
+      </div>
+      <p style="font-size: 12px; color: var(--text-secondary);">Przesuń suwak, aby określić stopień ocieplenia budynku:</p>
+      <input type="range" id="euSlider" min="35" max="240" step="5" value="75" oninput="calculate()" />
+      <div class="scale-ticks">
+        <span>35 (Pasywny)</span>
+        <span>75 (Nowy / WT21)</span>
+        <span>130 (Po dociepleniu)</span>
+        <span>240 (Nieocieplony)</span>
+      </div>
+    </div>
 
-    <h2 style="margin-top: 18px;">Dobór ogrzewania w pokojach:</h2>
-    <div id="roomsSummary"></div>
+    <label style="margin-top: 14px;">Czy posiadasz fotowoltaikę (PV)?</label>
+    <div class="chips-grid">
+      <button type="button" class="choice-btn active" id="pvNo" onclick="setPv(false)">Nie mam fotowoltaiki <span>✓</span></button>
+      <button type="button" class="choice-btn" id="pvYes" onclick="setPv(true)">☀️ Mam fotowoltaikę (PV) <span>+</span></button>
+    </div>
+  </div>
 
-    <button class="btn-cta btn-copy" onclick="copyReport()">📋 Skopiuj wynik do wyceny</button>
-    <a href="tel:571797001" class="btn-cta btn-call">📞 Zadzwoń: 571 797 001</a>
+  <!-- KROK 2: CZYM OGRZEWASZ DZISIAJ (WIELOKROTNY WYBÓR) -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="step-badge">2</span>
+      <span class="section-title">Czym ogrzewasz dom dzisiaj?</span>
+    </div>
+    <p style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 10px;">
+      Możesz zaznaczyć <strong>1, 2 lub 3 źródła naraz</strong> (np. jeśli dogrzewasz drewnem lub prądem):
+    </p>
+    <div class="chips-grid" id="oldSourcesGrid">
+      <button type="button" class="choice-btn active" data-old="coal" onclick="toggleOldSource('coal', this)">Ekogroszek / Węgiel <span>✓</span></button>
+      <button type="button" class="choice-btn" data-old="wood" onclick="toggleOldSource('wood', this)">Drewno / Kopciuch <span>+</span></button>
+      <button type="button" class="choice-btn" data-old="gas" onclick="toggleOldSource('gas', this)">Kocioł gazowy / LPG <span>+</span></button>
+      <button type="button" class="choice-btn" data-old="pellet" onclick="toggleOldSource('pellet', this)">Kocioł na pellet <span>+</span></button>
+      <button type="button" class="choice-btn" data-old="elec" onclick="toggleOldSource('elec', this)">Prąd / Grzałki / Piece <span>+</span></button>
+      <button type="button" class="choice-btn" data-old="oil" onclick="toggleOldSource('oil', this)">Olej opałowy <span>+</span></button>
+    </div>
+  </div>
 
-    <div class="disclaimer">
-      HITAFROST – Pompy Ciepła • Klimatyzacja • Centralne Ogrzewanie<br>
-      Wyliczenia mają charakter szacunkowy i służą do wstępnej wyceny. Ostateczny dobór urządzeń wymaga audytu cieplnego (OZC).
+  <!-- KROK 3: CO CHCESZ ZAMONTOWAĆ -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="step-badge">3</span>
+      <span class="section-title">Co chcesz zamontować?</span>
+    </div>
+    <div class="chips-grid" id="newSourceGrid">
+      <button type="button" class="choice-btn active" data-new="hp" onclick="setNewSource('hp', this)">Pompa ciepła powietrzna <span>✓</span></button>
+      <button type="button" class="choice-btn" data-new="pellet" onclick="setNewSource('pellet', this)">Nowoczesny kocioł na pellet <span>+</span></button>
+      <button type="button" class="choice-btn" data-new="gas" onclick="setNewSource('gas', this)">Kocioł gazowy kondensacyjny <span>+</span></button>
+      <button type="button" class="choice-btn" data-new="ac" onclick="setNewSource('ac', this)">Klimatyzacja z funkcją grzania <span>+</span></button>
+    </div>
+  </div>
+
+  <!-- WYNIKI I KORZYŚCI ZE ZMIANY -->
+  <div class="savings-hero">
+    <div class="hero-tag" id="savingsTitle">Szacowana roczna oszczędność po zmianie</div>
+    <div class="hero-money" id="savingsYear">+3 850 zł / rok</div>
+    <div class="hero-10y" id="savings10y">W ciągu 10 lat zostaje w kieszeni: ~38 500 zł</div>
+
+    <div class="compare-box">
+      <div class="cmp-item">
+        <span>Obecny szacowany koszt / rok</span>
+        <strong id="oldCostOut">7 420 zł</strong>
+      </div>
+      <div class="cmp-item new">
+        <span>Nowy szacowany koszt / rok</span>
+        <strong id="newCostOut">3 570 zł</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- DYNAMICZNA PODPOWIEDŹ DORADCZA HITAFROST -->
+  <div class="advice-box" id="adviceBox"></div>
+
+  <!-- DOBÓR URZĄDZENIA I KORZYŚCI -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="step-badge">4</span>
+      <span class="section-title">Wstępny dobór urządzenia i korzyści</span>
+    </div>
+
+    <div class="specs-grid">
+      <div class="spec-box">
+        <span>Szacowana moc nowego urządzenia</span>
+        <strong id="recPower">7 – 8 kW</strong>
+      </div>
+      <div class="spec-box" style="border-left-color: var(--hita-green);">
+        <span>Zalecana konfiguracja kotłowni</span>
+        <strong id="recSetup">Bufor 80–100 L + Zasobnik CWU 200 L</strong>
+      </div>
+    </div>
+
+    <ul class="benefits-list" id="benefitsList"></ul>
+
+    <a href="tel:571797001" class="btn-call">📞 Zadzwoń po fachową wycenę OZC: 571 797 001</a>
+    <button type="button" class="btn-copy" onclick="copyEstimate()">📋 Skopiuj podsumowanie i wyślij do nas</button>
+    <div id="copyFeedback" style="text-align:center; color: var(--hita-mint); font-size:13px; font-weight:700; margin-top:8px;"></div>
+
+    <!-- WYRAŹNA NOTA PODGLĄDOWA / OZC -->
+    <div class="ozc-notice">
+      <strong>⚠️ Informacja ważna – wyliczenia mają charakter wyłącznie poglądowy:</strong><br>
+      Powyższy kalkulator służy wyłącznie do wstępnego oszacowania kosztów i orientacyjnego doboru mocy. <strong>Nie stanowi dokumentacji projektowej ani wytycznych do składania wniosków o dotacje w urzędach (np. Czyste Powietrze, Moje Ciepło).</strong><br>
+      Aby otrzymać wiążącą ofertę i precyzyjny dobór urządzenia pod Twój budynek, skontaktuj się z firmą <strong>HITAFROST</strong> w celu wykonania pełnego audytu i obliczeń zapotrzebowania na ciepło <strong>OZC (wg normy PN-EN 12831)</strong>.
     </div>
   </div>
 </div>
 
 <script>
-  let rooms = [
-    { name: 'Salon z jadalnią', area: 30, type: 'ufh' },
-    { name: 'Kuchnia', area: 12, type: 'ufh' },
-    { name: 'Łazienka', area: 8, type: 'ufh' },
-    { name: 'Wiatrołap', area: 5, type: 'ufh' },
-    { name: 'Sypialnia 1', area: 15, type: 'rad' },
-    { name: 'Pokój 2', area: 14, type: 'rad' }
-  ];
+  let hasPv = false;
+  const oldSources = { coal: true, wood: false, gas: false, pellet: false, elec: false, oil: false };
+  let newSource = 'hp';
 
-  const radiatorsDB = [
-    { model: 'Typ 22 600×800', catW: 1338 },
-    { model: 'Typ 22 600×1000', catW: 1672 },
-    { model: 'Typ 22 600×1200', catW: 2006 },
-    { model: 'Typ 33 600×1000', catW: 2368 },
-    { model: 'Typ 33 600×1200', catW: 2842 },
-    { model: 'Typ 33 600×1400', catW: 3315 },
-    { model: 'Typ 33 600×1600', catW: 3789 }
-  ];
+  function setPv(val) {
+    hasPv = val;
+    document.getElementById('pvNo').classList.toggle('active', !val);
+    document.getElementById('pvNo').querySelector('span').textContent = !val ? '✓' : '+';
+    document.getElementById('pvYes').classList.toggle('active', val);
+    document.getElementById('pvYes').querySelector('span').textContent = val ? '✓' : '+';
+    calculate();
+  }
 
-  let lastReportText = "";
+  function toggleOldSource(key, btn) {
+    const activeCount = Object.values(oldSources).filter(Boolean).length;
+    if (oldSources[key] && activeCount === 1) return; // Zawsze min. 1 obecne źródło
+    oldSources[key] = !oldSources[key];
+    btn.classList.toggle('active', oldSources[key]);
+    btn.querySelector('span').textContent = oldSources[key] ? '✓' : '+';
+    calculate();
+  }
 
-  function renderRooms() {
-    const list = document.getElementById('roomsList');
-    list.innerHTML = '';
-    rooms.forEach((r, idx) => {
-      const div = document.createElement('div');
-      div.className = 'room-item';
-      div.innerHTML = `
-        <input type="text" value="${r.name}" onchange="updateRoom(${idx}, 'name', this.value)" placeholder="Nazwa pokoju" />
-        <div class="room-row">
-          <input type="number" min="1" max="200" value="${r.area}" onchange="updateRoom(${idx}, 'area', parseFloat(this.value) || 0)" placeholder="m²" />
-          <select onchange="updateRoom(${idx}, 'type', this.value)">
-            <option value="ufh" ${r.type === 'ufh' ? 'selected' : ''}>Podłogówka</option>
-            <option value="rad" ${r.type === 'rad' ? 'selected' : ''}>Grzejnik niskotemp.</option>
-          </select>
-        </div>
-        <button class="btn-del" onclick="removeRoom(${idx})">✕ Usuń</button>
-      `;
-      list.appendChild(div);
+  function setNewSource(key, btn) {
+    newSource = key;
+    document.querySelectorAll('#newSourceGrid .choice-btn').forEach(b => {
+      b.classList.remove('active');
+      b.querySelector('span').textContent = '+';
     });
-  }
-
-  function addRoom(name, area, type) {
-    rooms.push({ name, area, type });
-    renderRooms();
+    btn.classList.add('active');
+    btn.querySelector('span').textContent = '✓';
     calculate();
-  }
-
-  function removeRoom(idx) {
-    rooms.splice(idx, 1);
-    renderRooms();
-    calculate();
-  }
-
-  function updateRoom(idx, key, val) {
-    rooms[idx][key] = val;
-    calculate();
-  }
-
-  function pickRadiator(neededW, radDivisor) {
-    for (let rad of radiatorsDB) {
-      const realW = Math.round(rad.catW / radDivisor);
-      if (realW >= neededW) {
-        return `1 szt. (${rad.model}, moc realna: ${realW} W / kat. ${rad.catW} W)`;
-      }
-    }
-    const biggest = radiatorsDB[radiatorsDB.length - 1];
-    const halfW = Math.ceil(neededW / 2);
-    for (let rad of radiatorsDB) {
-      const realW = Math.round(rad.catW / radDivisor);
-      if (realW >= halfW) {
-        return `2 szt. (${rad.model}, moc realna: 2×${realW} W)`;
-      }
-    }
-    return `Klimakonwektor lub 2× ${biggest.model}`;
   }
 
   function calculate() {
-    const source = document.getElementById('source').value;
-    const wm2 = parseFloat(document.getElementById('insulation').value);
-    const people = parseFloat(document.getElementById('people').value);
-    const pv = document.getElementById('pv').value;
-    const emsCheckbox = document.getElementById('ems');
-    const emsContainer = document.getElementById('emsContainer');
+    const area = Math.max(20, parseFloat(document.getElementById('area').value) || 100);
+    const people = Math.max(0, parseFloat(document.getElementById('people').value) || 0);
+    const zone = parseFloat(document.getElementById('zone').value);
+    const emitter = document.getElementById('emitter').value;
+    const eu = parseFloat(document.getElementById('euSlider').value);
 
-    const isHeatPump = (source === 'ashp' || source === 'gshp');
-    emsContainer.style.display = isHeatPump ? 'flex' : 'none';
-    const hasEms = isHeatPump && emsCheckbox.checked;
+    // 1. Etykieta suwaka ocieplenia
+    const labelEl = document.getElementById('standardLabel');
+    document.getElementById('euBadge').textContent = `${eu} kWh/m²/rok`;
+    if (eu <= 55) { labelEl.textContent = 'Dom energooszczędny / pasywny'; labelEl.style.color = '#6fd173'; }
+    else if (eu <= 90) { labelEl.textContent = 'Dom bardzo dobrze ocieplony (WT 2021)'; labelEl.style.color = '#4cb050'; }
+    else if (eu <= 145) { labelEl.textContent = 'Dom średnio ocieplony / po dociepleniu'; labelEl.style.color = '#29a8df'; }
+    else { labelEl.textContent = 'Dom słabo ocieplony / energochłonny'; labelEl.style.color = '#f43f5e'; }
 
-    let totalArea = 0;
-    let totalCoWatts = 0;
-    let hasUfh = false;
-    let hasRad = false;
+    // 2. Fizyka cieplna: Stopniodni i moc projektowa
+    const dT = 20 - zone;
+    const hdd = dT * 92;
+    const annualHeatCO = Math.round(area * eu);
+    const annualHeatDHW = Math.round(people * 850);
+    const totalAnnualHeat = annualHeatCO + annualHeatDHW;
 
-    let radDivisor = 2.6;
-    let deltaT = 5;
-    if (source === 'gas') { radDivisor = 1.9; deltaT = 10; }
-    if (source === 'pellet') { radDivisor = 1.2; deltaT = 15; }
+    const powerCO = ((annualHeatCO * 0.85 * dT) / (hdd * 24));
+    const powerDHW = people * 0.25;
+    const totalPower = powerCO + powerDHW;
 
-    let roomsHtml = '';
-    let roomsTextForCopy = '';
+    // 3. Koszt obecnego ogrzewania (średnia z wybranych 1-3 źródeł)
+    // Stawki rynkowe 1 kWh użytecznego ciepła po uwzględnieniu sprawności starych kotłów:
+    const oldCostPerKwh = {
+      coal: 1550 / (6800 * 0.72),   // ~0.32 zł/kWh ciepła (stary kocioł zasypowy/podajnik)
+      wood: 380 / (1850 * 0.65),    // ~0.32 zł/kWh ciepła
+      gas: 0.36 / 0.86,             // ~0.42 zł/kWh ciepła (starszy kocioł gazowy / LPG drożej)
+      pellet: 1450 / (4800 * 0.82), // ~0.37 zł/kWh ciepła
+      elec: 0.95 / 0.99,            // ~0.96 zł/kWh ciepła
+      oil: 5.20 / (10.0 * 0.85)     // ~0.61 zł/kWh ciepła
+    };
 
-    rooms.forEach(r => {
-      totalArea += r.area;
-      let roomFactor = 1.0;
-      if (r.name.toLowerCase().includes('łazienka')) roomFactor = 1.15;
-      if (r.name.toLowerCase().includes('garaż')) roomFactor = 0.7;
+    const selectedOld = Object.keys(oldSources).filter(k => oldSources[k]);
+    const avgOldRate = selectedOld.reduce((sum, k) => sum + oldCostPerKwh[k], 0) / selectedOld.length;
+    const oldAnnualCost = Math.round(totalAnnualHeat * avgOldRate);
 
-      const roomW = Math.round(r.area * wm2 * roomFactor);
-      totalCoWatts += roomW;
+    // 4. Koszt nowego źródła ciepła (z uwzględnieniem uczciwego SCOP i PV)
+    const baseScopMap = { ufh: 4.00, mixed: 3.55, rad_low: 3.30, rad_old: 2.75 };
+    let scop = baseScopMap[emitter];
+    if (people > 0) scop -= 0.20;
 
-      if (r.type === 'ufh') {
-        hasUfh = true;
-        const pipeMeters = Math.round(r.area * 7.5);
-        const loops = Math.max(1, Math.ceil(pipeMeters / 95));
-        const line = `${r.name} (${r.area} m²): Podłogówka PEX 16×2: ${loops} ${loops === 1 ? 'pętla' : (loops < 5 ? 'pętle' : 'pętli')} (~${pipeMeters} mb rury), zapotrzebowanie ${roomW} W`;
-        roomsHtml += `<div class="room-res"><strong>${r.name} (${r.area} m²):</strong> Podłogówka PEX 16×2: <strong>${loops} ${loops === 1 ? 'pętla' : (loops < 5 ? 'pętle' : 'pętli')}</strong> (~${pipeMeters} mb rury), zapotrzebowanie ${roomW} W</div>`;
-        roomsTextForCopy += `- ${line}
-`;
-      } else {
-        hasRad = true;
-        const radDesc = pickRadiator(roomW, radDivisor);
-        const labelType = isHeatPump ? 'Grzejnik niskotemp.' : 'Grzejnik stalowy';
-        const line = `${r.name} (${r.area} m²): ${labelType}: ${radDesc}, zapotrzebowanie ${roomW} W`;
-        roomsHtml += `<div class="room-res"><strong>${r.name} (${r.area} m²):</strong> ${labelType}: <strong>${radDesc}</strong>, zapotrzebowanie ${roomW} W</div>`;
-        roomsTextForCopy += `- ${line}
-`;
-      }
-    });
+    // Jeśli użytkownik ma PV, uwzględniamy realną autokonsumpcję (średni koszt prądu spada z 0.95 do ~0.62 zł/kWh)
+    const effectiveElecPrice = hasPv ? 0.62 : 0.95;
 
-    const coKw = totalCoWatts / 1000;
-    const cwuKw = people * 0.25;
-    let rawKw = coKw + cwuKw;
-    let selectedKw = 6;
-    let powerDisplay = '';
-
-    if (source === 'ashp') {
-      if (hasEms) rawKw *= 1.1;
-      const tiers = [4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 20];
-      selectedKw = tiers.find(t => t >= rawKw - 0.3) || Math.ceil(rawKw);
-      powerDisplay = `${selectedKw} kW`;
-    } else if (source === 'gshp') {
-      const tiers = [4, 6, 8, 10, 12, 14, 17, 20];
-      selectedKw = tiers.find(t => t >= rawKw) || Math.ceil(rawKw);
-      powerDisplay = `${selectedKw} kW`;
-    } else if (source === 'gas') {
-      selectedKw = Math.max(14, Math.ceil(rawKw));
-      powerDisplay = `2–${selectedKw} kW`;
-    } else if (source === 'pellet') {
-      const tiers = [8, 10, 12, 15, 20, 25, 30];
-      selectedKw = tiers.find(t => t >= rawKw * 1.15) || Math.ceil(rawKw * 1.15);
-      powerDisplay = `${selectedKw} kW`;
+    let newAnnualCost = 0;
+    if (newSource === 'hp') {
+      newAnnualCost = Math.round((totalAnnualHeat / scop) * effectiveElecPrice);
+    } else if (newSource === 'pellet') {
+      newAnnualCost = Math.round((totalAnnualHeat / (4800 * 0.86)) * 1450);
+    } else if (newSource === 'gas') {
+      newAnnualCost = Math.round((totalAnnualHeat / 0.94) * 0.36);
+    } else if (newSource === 'ac') {
+      // Klimatyzacja grzeje głównie CO (powietrze-powietrze, SCOP ~3.6), CWU zostaje po staremu
+      const acScop = 3.6;
+      newAnnualCost = Math.round((annualHeatCO / acScop) * effectiveElecPrice + annualHeatDHW * avgOldRate);
     }
 
-    document.getElementById('resPower').innerText = powerDisplay;
-    document.getElementById('resAreaLbl').innerText = `Zalecana moc urządzenia (${totalArea} m²)`;
+    const diffYear = oldAnnualCost - newAnnualCost;
+    const diff10y = diffYear * 10;
 
-    if (isHeatPump) {
-      let savings = 0;
-      if (hasEms) savings += Math.round(totalArea * 14 + people * 180);
-      if (pv === 'pv') savings += Math.round(totalArea * 11);
-      if (pv === 'solar') savings += 550;
-      document.getElementById('resSavings').innerText = savings > 0 ? `~${savings} zł / rok` : `0 zł / rok`;
-      document.getElementById('resSavingsLbl').innerText = `Szacowana oszczędność z EMS / PV`;
-    } else if (source === 'gas') {
-      const gasM3 = Math.round(totalArea * wm2 * 0.21 + people * 110);
-      document.getElementById('resSavings').innerText = `~${gasM3} m³ / rok`;
-      document.getElementById('resSavingsLbl').innerText = `Szacowane zużycie gazu (CO + CWU)`;
+    document.getElementById('oldCostOut').textContent = `${oldAnnualCost.toLocaleString('pl-PL')} zł`;
+    document.getElementById('newCostOut').textContent = `${newAnnualCost.toLocaleString('pl-PL')} zł`;
+
+    if (diffYear >= 0) {
+      document.getElementById('savingsTitle').textContent = 'Szacowana roczna oszczędność po zmianie';
+      document.getElementById('savingsYear').textContent = `+${diffYear.toLocaleString('pl-PL')} zł / rok`;
+      document.getElementById('savingsYear').style.color = '#6fd173';
+      document.getElementById('savings10y').textContent = `W ciągu 10 lat zostaje w kieszeni: ~${diff10y.toLocaleString('pl-PL')} zł`;
     } else {
-      const pelletTons = ((totalArea * wm2 * 0.00046) + (people * 0.22)).toFixed(1);
-      document.getElementById('resSavings').innerText = `~${pelletTons} t / rok`;
-      document.getElementById('resSavingsLbl').innerText = `Szacowane zużycie pelletu (CO + CWU)`;
+      document.getElementById('savingsTitle').textContent = 'Szacowana różnica w kosztach eksploatacji';
+      document.getElementById('savingsYear').textContent = `${diffYear.toLocaleString('pl-PL')} zł / rok`;
+      document.getElementById('savingsYear').style.color = '#38bdf8';
+      document.getElementById('savings10y').textContent = `Główny zysk to pełna bezobsługowość, czysta kotłownia i komfort`;
     }
 
-    let bufferTxt = 'Brak (nie wymagany)';
-    if (source === 'ashp' || source === 'gshp') {
-      let bufL = hasEms ? Math.max(200, Math.round(selectedKw * 35 / 50) * 50) : Math.max(100, Math.round(selectedKw * 20 / 50) * 50);
-      bufferTxt = `${bufL} L`;
-    } else if (source === 'pellet') {
-      let bufL = Math.max(300, Math.round(selectedKw * 40 / 100) * 100);
-      bufferTxt = `${bufL} L`;
-    }
-    document.getElementById('resBuffer').innerText = bufferTxt;
-
-    const cwuL = people <= 2 ? 150 : (people <= 4 ? 250 : 300);
-    document.getElementById('resCwu').innerText = `${cwuL} L`;
-    document.getElementById('resCwuLbl').innerText = isHeatPump ? 'Zasobnik CWU (duża wężownica)' : 'Zasobnik CWU (standard)';
-
-    const flowLh = Math.round((selectedKw * 860) / deltaT);
-    
-    let pipeSpec = 'PEX 25×2,5 / Cu 22 mm';
-    if (flowLh > 900 && flowLh <= 1650) pipeSpec = 'PEX 32×3,0 / Cu 28 mm';
-    if (flowLh > 1650) pipeSpec = 'PEX 40×3,7 / Cu 35 mm';
-
-    let clutchTxt = 'NIE (układ bezpośredni)';
-    if (hasUfh && hasRad) {
-      clutchTxt = 'TAK – wymagane sprzęgło / bufor + grupa mieszająca 3D';
-    } else if (isHeatPump) {
-      clutchTxt = 'Bufor szeregowy lub sprzęgło (ochrona przepływu)';
-    } else if (source === 'pellet') {
-      clutchTxt = 'Zawór ochrony powrotu (min. 55°C) + grupa mieszająca';
+    // 5. Inteligentna podpowiedź doradcza (taryfa dynamiczna / PV / pompa ciepła)
+    const adviceEl = document.getElementById('adviceBox');
+    if (newSource === 'hp') {
+      if (hasPv) {
+        adviceEl.innerHTML = `<strong>💡 Wskazówka HITAFROST (PV + Taryfa Dynamiczna):</strong> Posiadasz fotowoltaikę – przy montażu pompy ciepła warto przejść na <strong>taryfę dynamiczną (RDN) lub dwustrefową (G12w)</strong> z automatyką EMS. Pompa będzie ładować bufor i ciepłą wodę w godzinach darmowej energii ze słońca oraz najtańszych (często ujemnych) cen prądu na giełdzie!`;
+      } else {
+        adviceEl.innerHTML = `<strong>💡 Wskazówka HITAFROST (Taryfa Dynamiczna RDN):</strong> Wybierając pompę ciepła bez fotowoltaiki, warto od razu przejść na <strong>taryfę dynamiczną (RDN) lub strefową (G12w)</strong>. Dzięki sterowaniu EMS pompa magazynuje ciepło w buforze w najtańszych godzinach doby, obniżając rachunki nawet o 25–35% względem zwykłej taryfy G11.`;
+      }
+    } else if (hasPv || emitter === 'ufh') {
+      adviceEl.innerHTML = `<strong>💡 Wskazówka HITAFROST – warto rozważyć Pompę Ciepła:</strong> Masz ${hasPv ? 'instalację fotowoltaiczną' : 'ogrzewanie podłogowe'}, co stwarza idealne warunki do montażu <strong>pompy ciepła z taryfą dynamiczną</strong>. Pozwoli Ci to ogrzewać dom niemal bezobsługowo i maksymalnie wykorzystać tanią energię elektryczną.`;
+    } else {
+      adviceEl.innerHTML = `<strong>💡 Wskazówka HITAFROST:</strong> Jeśli zależy Ci na całkowitym braku obsługi kotłowni (bez składowania opału i czyszczenia palnika), sprawdź również wariant z <strong>pompą ciepła współpracującą z taryfą dynamiczną (RDN)</strong>.`;
     }
 
-    let specsHtml = `
-      <div class="spec-row"><span class="spec-k">Przepływ nominalny kotłowni</span><span class="spec-v">${flowLh} l/h (ΔT = ${deltaT}K)</span></div>
-      <div class="spec-row"><span class="spec-k">Główna magistrala kotłowni</span><span class="spec-v">${pipeSpec}</span></div>
-      <div class="spec-row"><span class="spec-k">Hydraulika / mieszanie</span><span class="spec-v">${clutchTxt}</span></div>
-      <div class="spec-row"><span class="spec-k">Wężownica zasobnika CWU</span><span class="spec-v">${isHeatPump ? 'min. 2.2 m²' : 'min. 1.2 m²'}</span></div>
-      <div class="spec-row"><span class="spec-k">Filtracja i ochrona</span><span class="spec-v">Separator magnetyczny + separator powietrza + zawór 3 bar</span></div>
-    `;
+    // 6. Dobór mocy i lista korzyści
+    const recKw = Math.ceil(totalPower);
+    document.getElementById('recPower').textContent = newSource === 'ac'
+      ? `${Math.ceil(powerCO)} kW (układ Multi-Split / jednostki ścienne)`
+      : `${recKw} – ${recKw + 1} kW`;
 
-    if (source === 'gshp') {
-      const drillMeters = Math.round((selectedKw * 1000) / 48);
-      specsHtml += `<div class="spec-row"><span class="spec-k">Dolne źródło (odwierty pionowe)</span><span class="spec-v">~${drillMeters} mb odwiertów (przy 48 W/m)</span></div>`;
+    if (newSource === 'hp') {
+      const dhwTxt = people > 0 ? ` + Zasobnik CWU ${people <= 2 ? 150 : (people <= 4 ? 200 : 300)} L` : ' (bez zasobnika CWU)';
+      document.getElementById('recSetup').textContent = `Bufor ${emitter === 'ufh' ? '80–100 L' : '150–200 L'}${dhwTxt}`;
+      document.getElementById('benefitsList').innerHTML = `
+        <li>✅ <strong>100% bezobsługowości:</strong> koniec z kupowaniem, noszeniem opału i wybieraniem popiołu.</li>
+        <li>✅ <strong>Taryfa dynamiczna (RDN) i PV:</strong> automatyczne grzanie bufora w najtańszych godzinach doby.</li>
+        <li>✅ <strong>Czysta kotłownia i bezpieczeństwo:</strong> brak spalin, czadu i konieczności przeglądów kominiarskich.</li>
+      `;
+    } else if (newSource === 'pellet') {
+      document.getElementById('recSetup').textContent = `Kocioł 5 klasa + Zasobnik CWU ${people > 0 ? '150–200 L' : 'brak'}`;
+      document.getElementById('benefitsList').innerHTML = `
+        <li>✅ <strong>Automatyczna praca:</strong> samoczynne rozpalanie, podawanie paliwa i czyszczenie palnika.</li>
+        <li>✅ <strong>Dobry wybór do starych grzejników:</strong> wysoka temperatura zasilania bez konieczności wymiany instalacji.</li>
+        <li>✅ <strong>Czyste spalanie:</strong> śladowa ilość popiołu (ok. 3–5 kg z tony pelletu) i spełnienie norm Ekoprojektu.</li>
+      `;
+    } else if (newSource === 'gas') {
+      document.getElementById('recSetup').textContent = `Kocioł kondensacyjny 1- lub 2-funkcyjny`;
+      document.getElementById('benefitsList').innerHTML = `
+        <li>✅ <strong>Kompaktowe wymiary:</strong> kocioł wiszący nie wymaga osobnego magazynu na opał.</li>
+        <li>✅ <strong>Pełna automatyka pogodowa:</strong> precyzyjne utrzymanie temperatury w domu przez całą zimę.</li>
+        <li>✅ <strong>Szybki podgrzew CWU:</strong> wysoki komfort ciepłej wody dla całej rodziny.</li>
+      `;
+    } else {
+      document.getElementById('recSetup').textContent = `Jednostki z pakietem zimowym do -25°C`;
+      document.getElementById('benefitsList').innerHTML = `
+        <li>✅ <strong>Grzanie zimą i chłodzenie latem:</strong> jedno urządzenie zapewnia komfort przez cały rok.</li>
+        <li>✅ <strong>Błyskawiczny montaż:</strong> bez kucia posadzek i przerabiania całej kotłowni.</li>
+        <li>✅ <strong>Świetna współpraca z PV:</strong> wykorzystanie nadwyżek prądu w okresach przejściowych.</li>
+      `;
     }
-
-    if (hasEms) {
-      specsHtml += `<div class="spec-row"><span class="spec-k">Automatyka i zasilanie</span><span class="spec-v">Sterownik EMS (port P1/HAN + SG Ready) + zabezp. B20A/C20A</span></div>`;
-    }
-
-    document.getElementById('techSpecs').innerHTML = specsHtml;
-    document.getElementById('roomsSummary').innerHTML = roomsHtml;
-
-    const sourceName = document.getElementById('source').options[document.getElementById('source').selectedIndex].text;
-    lastReportText = `WYCENA HITAFROST (${totalArea} m²)\n` +
-      `Źródło ciepła: ${sourceName}\n` +
-      `Moc urządzenia: ${powerDisplay}\n` +
-      `Bufor CO: ${bufferTxt} | Zasobnik CWU: ${cwuL} L\n` +
-      `Przepływ: ${flowLh} l/h | Magistrala: ${pipeSpec}\n` +
-      `Pomieszczenia:\n${roomsTextForCopy}`;
   }
 
-  function copyReport() {
-    navigator.clipboard.writeText(lastReportText).then(() => {
-      alert("Skopiowano wynik do schowka! Możesz go teraz wkleić do wiadomości lub e-maila.");
+  function copyEstimate() {
+    const area = document.getElementById('area').value;
+    const people = document.getElementById('people').value;
+    const eu = document.getElementById('euSlider').value;
+    const oldCost = document.getElementById('oldCostOut').textContent;
+    const newCost = document.getElementById('newCostOut').textContent;
+    const savings = document.getElementById('savingsYear').textContent;
+    const power = document.getElementById('recPower').textContent;
+
+    const text = `Zapytanie o wycenę OZC – HITAFROST:
+• Dom: ${area} m² (${people} os.), wskaźnik EU: ${eu} kWh/m²/rok
+• Fotowoltaika: ${hasPv ? 'TAK' : 'NIE'}
+• Szacowana moc: ${power}
+• Koszt przed zmianą: ${oldCost}/rok -> Po zmianie: ${newCost}/rok (${savings})
+Proszę o kontakt w sprawie fachowej wyceny OZC.`;
+
+    navigator.clipboard.writeText(text).then(() => {
+      document.getElementById('copyFeedback').textContent = '✅ Skopiowano! Wklej wynik na Messengerze Hitafrost lub wyślij na biuro@hitafrost.pl';
     });
   }
 
-  renderRooms();
   calculate();
 </script>
-
 </body>
 </html>
