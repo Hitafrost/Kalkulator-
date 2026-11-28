@@ -2,6 +2,9 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>HITAFROST – Kalkulator Ogrzewania i Porównywarka OZE</title>
 <style>
@@ -725,20 +728,21 @@
 </div>
 
 <script>
+window.addEventListener('pageshow',function(e){if(e.persisted){window.location.reload();}});
 document.addEventListener('keydown',function(e){if(e.ctrlKey&&(e.key==='u'||e.key==='U'||e.key==='s'||e.key==='S'||e.key==='c'||e.key==='C'||e.key==='p'||e.key==='P')){e.preventDefault();}if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&(e.key==='I'||e.key==='i'||e.key==='J'||e.key==='j'||e.key==='C'||e.key==='c'))){e.preventDefault();}});
 
 function toggleMenu(){document.getElementById('navDrawer').classList.toggle('open');}
 document.getElementById('burgerBtn').addEventListener('click',toggleMenu);
 
 (function(){
-  const _0x9a = { coal:0.35, wood:0.28, gas:0.36, pellet:0.33, electric:0.88, ac_old:0.30 };
-  const _0x4f = {
-    daikin: { name:"DAIKIN", role:"Pompa ciepła Altherma / Klimatyzacja grzewcza", baseRate:0.265, pvMult:0.56, rdnBonus:0.76, highTemp:false },
-    rotenso: { name:"ROTENSO", role:"Pompa ciepła Aquami / Klimatyzacja grzewcza", baseRate:0.275, pvMult:0.58, rdnBonus:0.78, highTemp:false },
-    kaisai: { name:"KAISAI", role:"Pompa ciepła Arctic / Klimatyzacja grzewcza", baseRate:0.280, pvMult:0.58, rdnBonus:0.78, highTemp:false },
-    haier: { name:"HAIER", role:"Pompa ciepła Super Aqua / Klimatyzacja grzewcza", baseRate:0.278, pvMult:0.58, rdnBonus:0.78, highTemp:false },
-    defro: { name:"DEFRO", role:"Pompa ciepła R290 (wysokotemp.) lub Kocioł Pellet", baseRate:0.285, pvMult:0.65, rdnBonus:0.82, highTemp:true },
-    herz: { name:"HERZ", role:"Kocioł na pellet klasy Premium / Pompa ciepła", baseRate:0.305, pvMult:0.88, rdnBonus:0.94, highTemp:true }
+  const _oldRates = { coal:0.35, wood:0.28, gas:0.36, pellet:0.33, electric:0.88, ac_old:0.30 };
+  const _brands = {
+    daikin: { name:"DAIKIN", type:"hp", role:"Pompa ciepła Altherma / Klimatyzacja grzewcza", baseRate:0.265, pvMult:0.56, rdnBonus:0.76, highTemp:false },
+    rotenso: { name:"ROTENSO", type:"hp", role:"Pompa ciepła Aquami / Klimatyzacja grzewcza", baseRate:0.275, pvMult:0.58, rdnBonus:0.78, highTemp:false },
+    kaisai: { name:"KAISAI", type:"hp", role:"Pompa ciepła Arctic / Klimatyzacja grzewcza", baseRate:0.280, pvMult:0.58, rdnBonus:0.78, highTemp:false },
+    haier: { name:"HAIER", type:"hp", role:"Pompa ciepła Super Aqua / Klimatyzacja grzewcza", baseRate:0.278, pvMult:0.58, rdnBonus:0.78, highTemp:false },
+    defro: { name:"DEFRO", type:"hybrid_ht", role:"Pompa ciepła R290 (wysokotemp.) lub Kocioł Pellet", baseRate:0.285, pvMult:0.65, rdnBonus:0.82, highTemp:true },
+    herz: { name:"HERZ", type:"pellet_hp", role:"Kocioł na pellet klasy Premium / Pompa ciepła", baseRate:0.305, pvMult:0.88, rdnBonus:0.94, highTemp:true }
   };
 
   let st = { pv:'no', old:['coal'], brands:['daikin','defro'] };
@@ -772,12 +776,12 @@ document.getElementById('burgerBtn').addEventListener('click',toggleMenu);
     const demand = (area * ins * zone) + (people * 950);
 
     let oldRate = 0;
-    st.old.forEach(k => { oldRate += (_0x9a[k] || 0.35); });
+    st.old.forEach(k => { oldRate += (_oldRates[k] || 0.35); });
     oldRate /= st.old.length;
     const oldCost = Math.round(demand * oldRate);
 
     let list = st.brands.map(bKey => {
-      const b = _0x4f[bKey];
+      const b = _brands[bKey];
       let rate = b.baseRate;
 
       if(tariff === 'g12w') rate *= 0.89;
@@ -871,7 +875,7 @@ document.getElementById('burgerBtn').addEventListener('click',toggleMenu);
   document.querySelectorAll('#oldSources .choice-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const s = btn.dataset.src;
-      if(stateOldIncludes = st.old.includes(s)){
+      if(st.old.includes(s)){
         if(st.old.length > 1){ st.old = st.old.filter(x => x !== s); btn.classList.remove('active'); btn.querySelector('.mark').textContent = '+'; }
       } else if(st.old.length < 3){
         st.old.push(s); btn.classList.add('active'); btn.querySelector('.mark').textContent = '✓';
