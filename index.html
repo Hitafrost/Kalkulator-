@@ -6,7 +6,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>HITAFROST – Kalkulator Ogrzewania i Porównywarka OZE</title>
+<title>HITAFROST – Kalkulator Źródła Ciepła i Porównywarka OZE</title>
+<meta property="og:title" content="HITAFROST – Kalkulator Źródła Ciepła i Porównywarka OZE">
 <style>
   :root {
     --bg-dark: #060b14;
@@ -861,7 +862,12 @@ document.getElementById('burgerBtn').addEventListener('click',toggleMenu);
       advText.innerHTML = 'Ogrzewanie podłogowe to idealne środowisko dla pomp ciepła <strong>Daikin, Rotenso, Kaisai, Haier oraz Defro</strong> (niska temperatura zasilania 30–35°C gwarantuje najwyższy współczynnik COP). Przejście na <strong>taryfę dynamiczną RDN</strong> pozwoli dodatkowo obniżyć roczny rachunek o kolejne 20–30%.';
     }
 
-    summaryText = `Porównanie HITAFROST:\n- Dom: ${area} m², domownicy: ${people}, ocieplenie: ${ins} kWh/m²\n- Instalacja: ${elEmitters.options[elEmitters.selectedIndex].text}, Taryfa: ${elTariff.options[elTariff.selectedIndex].text}\n- Obecny koszt: ok. ${oldCost} zł/rok\n- Najlepszy wariant (${top.name}): ok. ${top.annual} zł/rok (oszczędność: ${sign}${top.save} zł/rok)\n- Szacowana moc: ${kwLow}-${kwHigh} kW`;
+    summaryText = `Porównanie HITAFROST:
+- Dom: ${area} m², domownicy: ${people}, ocieplenie: ${ins} kWh/m²
+- Instalacja: ${elEmitters.options[elEmitters.selectedIndex].text}, Taryfa: ${elTariff.options[elTariff.selectedIndex].text}
+- Obecny koszt: ok. ${oldCost} zł/rok
+- Najlepszy wariant (${top.name}): ok. ${top.annual} zł/rok (oszczędność: ${sign}${top.save} zł/rok)
+- Szacowana moc: ${kwLow}-${kwHigh} kW`;
   }
 
   document.querySelectorAll('#pvGroup .choice-btn').forEach(btn => {
